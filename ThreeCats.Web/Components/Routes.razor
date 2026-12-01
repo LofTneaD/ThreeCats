@@ -1,28 +1,31 @@
-<GlobalErrorBoundary>
-	<ChildContent>
-		<Router AppAssembly="typeof(Program).Assembly"
-				NotFoundPage="typeof(Pages.NotFound)">
-			<Found Context="routeData">
+@inject NavigationManager Navigation
+
+<Router AppAssembly="typeof(Program).Assembly"
+		NotFoundPage="typeof(Pages.NotFound)">
+	<Found Context="routeData">
+		<GlobalErrorBoundary @key="Navigation.Uri">
+			<ChildContent>
 				<RouteView RouteData="routeData"
 						   DefaultLayout="typeof(Layout.MainLayout)" />
-				<FocusOnNavigate RouteData="routeData"
-								 Selector="h1" />
-			</Found>
-		</Router>
-	</ChildContent>
+			</ChildContent>
 
-	<ErrorContent>
-		<div class="container py-5 text-center">
-			<h1>Что-то пошло не так</h1>
+			<ErrorContent>
+				<div class="container py-5 text-center">
+					<h1>Что-то пошло не так</h1>
 
-			<p class="text-muted">
-				Произошла непредвиденная ошибка.
-				Попробуйте обновить страницу.
-			</p>
+					<p class="text-muted">
+						Произошла непредвиденная ошибка.
+						Попробуйте обновить страницу.
+					</p>
 
-			<a href="/" class="btn btn-primary">
-				Вернуться на главную
-			</a>
-		</div>
-	</ErrorContent>
-</GlobalErrorBoundary>
+					<a href="/" class="btn btn-primary">
+						Вернуться на главную
+					</a>
+				</div>
+			</ErrorContent>
+		</GlobalErrorBoundary>
+
+		<FocusOnNavigate RouteData="routeData"
+						 Selector="h1" />
+	</Found>
+</Router>
