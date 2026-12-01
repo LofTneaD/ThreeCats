@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 using ThreeCats.Application;
 using ThreeCats.Application.Options;
 using ThreeCats.Infrastructure;
@@ -14,63 +15,95 @@ namespace ThreeCats.Web
     {
         public static async Task Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            Log.Logger = new LoggerConfiguration()
+                .WriteTo.Console()
+                .CreateLogger();
 
-            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-
-            builder.Services.AddRazorComponents()
-            .AddInteractiveServerComponents(options =>
+            try
             {
-                options.DetailedErrors = false;
-            });
+                var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddOptions<ClinicOptions>()
-                .Bind(builder.Configuration.GetSection(ClinicOptions.SectionName))
-                .Validate(
-                    options => !string.IsNullOrWhiteSpace(options.Name),
-                    "Clinic name must not be empty.")
-                .ValidateOnStart();
+                builder.Host.UseSerilog((context, services, configuration) =>
+                    configuration
+                        .ReadFrom.Configuration(context.Configuration)
+                        .ReadFrom.Services(services)
+                        .Enrich.FromLogContext());
 
-            builder.Services.AddApplicationService();
-                        
-            builder.Services.AddInfrastructure(builder.Configuration);
+                builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-            var app = builder.Build();
+                builder.Services.AddRazorComponents()
+                    .AddInteractiveServerComponents(options =>
+                    {
+                        options.DetailedErrors = false;
+                    });
 
-            await using (var scope = app.Services.CreateAsyncScope())
+                builder.Services.AddOptions<ClinicOptions>()
+                    .Bind(builder.Configuration.GetSection(ClinicOptions.SectionName))
+                    .Validate(
+                        options => !string.IsNullOrWhiteSpace(options.Name),
+                        "Clinic name must not be empty.")
+                    .ValidateOnStart();
+
+                builder.Services.AddApplicationService();
+
+                builder.Services.AddInfrastructure(builder.Configuration);
+
+                var app = builder.Build();
+
+                await using (var scope = app.Services.CreateAsyncScope())
+                {
+                    var dbFactory = scope.ServiceProvider
+                        .GetRequiredService<IDbContextFactory<ApplicationDbContext>>();
+
+                    await using var dbContext = await dbFactory.CreateDbContextAsync();
+
+                    app.Logger.LogInformation("Applying database migrations...");
+
+                    await dbContext.Database.MigrateAsync();
+
+                    app.Logger.LogInformation("Database migrations applied successfully.");
+
+                    var roleManager = scope.ServiceProvider
+                        .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+
+                    await IdentitySeeder.SeedRolesAsync(roleManager);
+                }
+
+                // Configure the HTTP request pipeline.
+                app.UseExceptionHandler("/Error");
+
+                app.UseSerilogRequestLogging();
+
+                if (!app.Environment.IsDevelopment())
+                {
+                    app.UseHsts();
+                }
+
+                app.UseStatusCodePagesWithReExecute(
+                    "/not-found",
+                    createScopeForStatusCodePages: true);
+
+                app.UseHttpsRedirection();
+
+                app.UseAntiforgery();
+
+                app.MapStaticAssets();
+
+                app.MapRazorComponents<App>()
+                    .AddInteractiveServerRenderMode();
+
+                await app.RunAsync();
+            }
+            catch (Exception exception)
             {
-                var dbFactory = scope.ServiceProvider
-                    .GetRequiredService<IDbContextFactory<ApplicationDbContext>>();
+                Log.Fatal(exception, "Application terminated unexpectedly");
 
-                await using var dbContext = await dbFactory.CreateDbContextAsync();
-
-                await dbContext.Database.MigrateAsync();
-
-                var roleManager = scope.ServiceProvider
-                    .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-
-                await IdentitySeeder.SeedRolesAsync(roleManager);
+                throw;
             }
-
-            // Configure the HTTP request pipeline.
-            app.UseExceptionHandler("/Error");
-
-            if (!app.Environment.IsDevelopment())
-            {                
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
+            finally
+            {
+                Log.CloseAndFlush();
             }
-
-            app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-            app.UseHttpsRedirection();
-
-            app.UseAntiforgery();
-
-            app.MapStaticAssets();
-            app.MapRazorComponents<App>()
-                .AddInteractiveServerRenderMode();
-
-            app.Run();
         }
     }
 }
