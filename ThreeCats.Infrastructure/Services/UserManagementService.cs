@@ -174,6 +174,8 @@ public class UserManagementService : IUserManagementService
         CreateUserDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var scope = _scopeFactory.CreateAsyncScope();
 
         var _context = scope.ServiceProvider
@@ -184,8 +186,6 @@ public class UserManagementService : IUserManagementService
 
         var _roleManager = scope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-
-        PhoneNumberValidator.Validate(dto.PhoneNumber);
 
         var roleExists = await _roleManager.RoleExistsAsync(dto.Role);
 
@@ -245,6 +245,8 @@ public class UserManagementService : IUserManagementService
         UpdateUserDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var scope = _scopeFactory.CreateAsyncScope();
 
         var _context = scope.ServiceProvider
@@ -255,8 +257,6 @@ public class UserManagementService : IUserManagementService
 
         var _roleManager = scope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-
-        PhoneNumberValidator.Validate(dto.PhoneNumber);
 
         var user = await _userManager.FindByIdAsync(dto.Id.ToString());
 

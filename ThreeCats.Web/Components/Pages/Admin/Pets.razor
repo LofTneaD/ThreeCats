@@ -616,7 +616,7 @@
 
         [Required(ErrorMessage = "Укажите вид животного.")]
         [StringLength(100,
-            ErrorMessage = "Вид животного не должен превышать 100 символов.")]
+            ErrorMessage = "Вид животного не должен превышать 50 символов.")]
         public string Species { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Укажите породу.")]
@@ -667,6 +667,13 @@
                     "Вес не может превышать 999.99 кг.",
                     [nameof(Weight)]);
             }
+			if (Weight.HasValue &&
+				decimal.Round(Weight.Value, 2) != Weight.Value)
+			{
+				yield return new ValidationResult(
+					"Вес не должен содержать больше двух знаков после запятой.",
+					[nameof(Weight)]);
+			}
         }
     }
 }

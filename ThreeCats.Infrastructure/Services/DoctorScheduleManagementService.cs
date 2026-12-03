@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ThreeCats.Application.DTOs.DoctorSchedules;
 using ThreeCats.Application.Interfaces.DoctorSchedules;
+using ThreeCats.Application.Validation;
 using ThreeCats.Domain.Entities;
 using ThreeCats.Infrastructure.Data;
 
@@ -62,6 +63,8 @@ public class DoctorScheduleManagementService
         CreateDoctorScheduleDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
 
@@ -86,6 +89,8 @@ public class DoctorScheduleManagementService
         UpdateDoctorScheduleDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
 

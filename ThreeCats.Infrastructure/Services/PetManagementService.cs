@@ -4,6 +4,7 @@ using ThreeCats.Application.Interfaces.Pets;
 using ThreeCats.Domain.Entities;
 using ThreeCats.Infrastructure.Data;
 using ThreeCats.Application.Models.Pagination;
+using ThreeCats.Application.Validation;
 
 namespace ThreeCats.Infrastructure.Services;
 
@@ -103,6 +104,8 @@ public class PetManagementService : IPetManagementService
         CreatePetDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
 
@@ -130,6 +133,8 @@ public class PetManagementService : IPetManagementService
         UpdatePetDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
 

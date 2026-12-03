@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ThreeCats.Application.DTOs.VisitResults;
 using ThreeCats.Application.Interfaces.VisitResults;
+using ThreeCats.Application.Validation;
 using ThreeCats.Domain.Entities;
 using ThreeCats.Infrastructure.Data;
 
@@ -62,10 +63,11 @@ public class VisitResultManagementService
         CreateVisitResultDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
 
-        // Проверяем существование посещения.
         var visitExists = await context.Visits
             .AnyAsync(
                 visit => visit.Id == dto.VisitId,
@@ -97,6 +99,8 @@ public class VisitResultManagementService
         UpdateVisitResultDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
 

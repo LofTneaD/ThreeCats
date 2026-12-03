@@ -50,6 +50,8 @@
 				<div class="mb-3">
 					<label class="form-label">Отчество</label>
 					<InputText class="form-control" @bind-Value="newUser.MiddleName" />
+
+					<ValidationMessage For="@(() => newUser.MiddleName)" />
 				</div>
 
 				<div class="mb-3">
@@ -211,6 +213,8 @@
 						<label class="form-label">Отчество</label>
 						<InputText class="form-control"
 								   @bind-Value="editingUser.MiddleName" />
+
+						<ValidationMessage For="@(() => editingUser.MiddleName)" />
 					</div>
 
 					<div class="mb-3">
@@ -264,7 +268,7 @@
 			</div>
 		</div>
 	}
-
+	<ValidationMessage For="@(() => editingUser.Role)" />
 </div>
 
 @code {
@@ -452,17 +456,24 @@
 	private class CreateUserModel
 	{
 		[Required(ErrorMessage = "Введите фамилию.")]
+		[StringLength(100, ErrorMessage = "Фамилия не должна превышать 100 символов.")]
 		public string LastName { get; set; } = string.Empty;
 
 		[Required(ErrorMessage = "Введите имя.")]
+		[StringLength(100, ErrorMessage = "Имя не должно превышать 100 символов.")]
 		public string FirstName { get; set; } = string.Empty;
 
+		[StringLength(100, ErrorMessage = "Отчество не должно превышать 100 символов.")]
 		public string? MiddleName { get; set; }
 
 		[Required(ErrorMessage = "Введите номер телефона.")]
+		[RegularExpression(
+			@"^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$",
+			ErrorMessage = "Введите полный номер телефона в формате +7 (999) 999-99-99.")]
 		public string PhoneNumber { get; set; } = string.Empty;
 
-		[EmailAddress(ErrorMessage = "Введите корректный email.")]
+		[EmailAddress(ErrorMessage = "Введите корректный адрес электронной почты.")]
+		[StringLength(255, ErrorMessage = "Адрес электронной почты не должен превышать 255 символов.")]
 		public string? Email { get; set; }
 
 		[Required(ErrorMessage = "Введите пароль.")]
@@ -477,19 +488,27 @@
 		public Guid Id { get; set; }
 
 		[Required(ErrorMessage = "Введите фамилию.")]
+		[StringLength(100, ErrorMessage = "Фамилия не должна превышать 100 символов.")]
 		public string LastName { get; set; } = string.Empty;
 
 		[Required(ErrorMessage = "Введите имя.")]
+		[StringLength(100, ErrorMessage = "Имя не должно превышать 100 символов.")]
 		public string FirstName { get; set; } = string.Empty;
 
+		[StringLength(100, ErrorMessage = "Отчество не должно превышать 100 символов.")]
 		public string? MiddleName { get; set; }
 
 		[Required(ErrorMessage = "Введите номер телефона.")]
+		[RegularExpression(
+			@"^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$",
+			ErrorMessage = "Введите полный номер телефона в формате +7 (999) 999-99-99.")]
 		public string PhoneNumber { get; set; } = string.Empty;
 
-		[EmailAddress(ErrorMessage = "Введите корректный email.")]
+		[EmailAddress(ErrorMessage = "Введите корректный адрес электронной почты.")]
+		[StringLength(255, ErrorMessage = "Адрес электронной почты не должен превышать 255 символов.")]
 		public string? Email { get; set; }
 
+		[Required(ErrorMessage = "Выберите роль.")]
 		public string Role { get; set; } = string.Empty;
 	}
 }

@@ -4,6 +4,7 @@ using ThreeCats.Application.Interfaces.Appointments;
 using ThreeCats.Domain.Entities;
 using ThreeCats.Infrastructure.Data;
 using ThreeCats.Application.Models.Pagination;
+using ThreeCats.Application.Validation;
 
 namespace ThreeCats.Infrastructure.Services;
 
@@ -109,9 +110,7 @@ public class AppointmentManagementService
         CreateAppointmentDto dto,
         CancellationToken cancellationToken = default)
     {
-        if (dto.EndAt <= dto.StartAt)
-            throw new ArgumentException(
-                "Время окончания приёма должно быть позже времени начала.");
+        DataAnnotationsValidator.Validate(dto);
 
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
@@ -152,9 +151,7 @@ public class AppointmentManagementService
         UpdateAppointmentDto dto,
         CancellationToken cancellationToken = default)
     {
-        if (dto.EndAt <= dto.StartAt)
-            throw new ArgumentException(
-                "Время окончания приёма должно быть позже времени начала.");
+        DataAnnotationsValidator.Validate(dto);
 
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
