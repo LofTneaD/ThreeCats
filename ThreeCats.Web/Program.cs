@@ -1,12 +1,13 @@
-using ThreeCats.Web.Components;
-using ThreeCats.Application;
-using Microsoft.EntityFrameworkCore;
-using ThreeCats.Infrastructure.Data;
-using ThreeCats.Infrastructure;
-using ThreeCats.Application.Options;
 using Microsoft.AspNetCore.Identity;
-using ThreeCats.Infrastructure.Identity;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
+using ThreeCats.Application;
+using ThreeCats.Application.Options;
+using ThreeCats.Infrastructure;
+using ThreeCats.Infrastructure.Data;
+using ThreeCats.Infrastructure.Identity;
+using ThreeCats.Web.Components;
+using ThreeCats.Web.ExceptionHandling;
 
 namespace ThreeCats.Web
 {
@@ -17,6 +18,7 @@ namespace ThreeCats.Web
             Log.Logger = new LoggerConfiguration()
                 .WriteTo.Console()
                 .CreateLogger();
+
             try
             {
                 var builder = WebApplication.CreateBuilder(args);
@@ -27,11 +29,13 @@ namespace ThreeCats.Web
                         .ReadFrom.Services(services)
                         .Enrich.FromLogContext());
 
+                builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
                 builder.Services.AddRazorComponents()
-                .AddInteractiveServerComponents(options =>
-                {
-                    options.DetailedErrors = true;
-                });
+                    .AddInteractiveServerComponents(options =>
+                    {
+                        options.DetailedErrors = false;
+                    });
 
                 builder.Services.AddOptions<ClinicOptions>()
                     .Bind(builder.Configuration.GetSection(ClinicOptions.SectionName))
@@ -45,8 +49,6 @@ namespace ThreeCats.Web
                 builder.Services.AddInfrastructure(builder.Configuration);
 
                 var app = builder.Build();
-
-                app.UseSerilogRequestLogging();
 
                 await using (var scope = app.Services.CreateAsyncScope())
                 {
@@ -68,24 +70,29 @@ namespace ThreeCats.Web
                 }
 
                 // Configure the HTTP request pipeline.
+                app.UseExceptionHandler("/Error");
+
+                app.UseSerilogRequestLogging();
+
                 if (!app.Environment.IsDevelopment())
                 {
-                    app.UseExceptionHandler("/Error");
-                    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                     app.UseHsts();
                 }
 
-                app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+                app.UseStatusCodePagesWithReExecute(
+                    "/not-found",
+                    createScopeForStatusCodePages: true);
+
                 app.UseHttpsRedirection();
 
                 app.UseAntiforgery();
 
                 app.MapStaticAssets();
+
                 app.MapRazorComponents<App>()
                     .AddInteractiveServerRenderMode();
 
                 await app.RunAsync();
-
             }
             catch (Exception exception)
             {
