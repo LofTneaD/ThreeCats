@@ -189,6 +189,8 @@
 
                         <InputText class="form-control"
                                    @bind-Value="formModel.MiddleName" />
+
+						<ValidationMessage For="@(() => formModel.MiddleName)" />
                     </div>
 
                     <hr />
@@ -546,53 +548,50 @@
     }
 
     private sealed class DoctorFormModel : IValidatableObject
-    {
-        [Required(ErrorMessage = "Введите фамилию.")]
-        [StringLength(100)]
-        public string LastName { get; set; } = string.Empty;
+	{
+		[Required(ErrorMessage = "Введите фамилию.")]
+		[StringLength(100, ErrorMessage = "Фамилия не должна превышать 100 символов.")]
+		public string LastName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Введите имя.")]
-        [StringLength(100)]
-        public string FirstName { get; set; } = string.Empty;
+		[Required(ErrorMessage = "Введите имя.")]
+		[StringLength(100, ErrorMessage = "Имя не должно превышать 100 символов.")]
+		public string FirstName { get; set; } = string.Empty;
 
-        [StringLength(100)]
-        public string? MiddleName { get; set; }
+		[StringLength(100, ErrorMessage = "Отчество не должно превышать 100 символов.")]
+		public string? MiddleName { get; set; }
 
-        [Required(ErrorMessage = "Введите номер телефона.")]
-        public string PhoneNumber { get; set; } = string.Empty;
+		[Required(ErrorMessage = "Введите номер телефона.")]
+		[RegularExpression(
+			@"^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$",
+			ErrorMessage = "Введите полный номер телефона в формате +7 (999) 999-99-99.")]
+		public string PhoneNumber { get; set; } = string.Empty;
 
-        [EmailAddress(ErrorMessage = "Введите корректный адрес электронной почты.")]
-        public string? Email { get; set; }
+		[EmailAddress(ErrorMessage = "Введите корректный адрес электронной почты.")]
+		[StringLength(255, ErrorMessage = "Адрес электронной почты не должен превышать 255 символов.")]
+		public string? Email { get; set; }
 
-        public string Password { get; set; } = string.Empty;
+		public string Password { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Введите специализацию.")]
-        [StringLength(200)]
-        public string Specialization { get; set; } = string.Empty;
+		[Required(ErrorMessage = "Введите специализацию.")]
+		[StringLength(200, ErrorMessage = "Специализация не должна превышать 200 символов.")]
+		public string Specialization { get; set; } = string.Empty;
 
-        [StringLength(2000)]
-        public string Description { get; set; } = string.Empty;
+		[StringLength(2000, ErrorMessage = "Описание не должно превышать 2000 символов.")]
+		public string Description { get; set; } = string.Empty;
 
-        public bool IsActive { get; set; } = true;
+		public bool IsActive { get; set; } = true;
 
-        public bool IsEditing { get; set; }
+		public bool IsEditing { get; set; }
 
-        public IEnumerable<ValidationResult> Validate(
-            ValidationContext validationContext)
-        {
-            if (!IsEditing && string.IsNullOrWhiteSpace(Password))
-            {
-                yield return new ValidationResult(
-                    "Введите пароль для новой учётной записи.",
-                    [nameof(Password)]);
-            }
-
-            if (!IsEditing && string.IsNullOrWhiteSpace(PhoneNumber))
-            {
-                yield return new ValidationResult(
-                    "Введите номер телефона.",
-                    [nameof(PhoneNumber)]);
-            }
-        }
-    }
+		public IEnumerable<ValidationResult> Validate(
+			ValidationContext validationContext)
+		{
+			if (!IsEditing && string.IsNullOrWhiteSpace(Password))
+			{
+				yield return new ValidationResult(
+					"Введите пароль для новой учётной записи.",
+					[nameof(Password)]);
+			}
+		}
+	}
 }

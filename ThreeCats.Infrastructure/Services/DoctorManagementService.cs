@@ -143,6 +143,8 @@ public class DoctorManagementService : IDoctorManagementService
         CreateDoctorDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var scope = _scopeFactory.CreateAsyncScope();
 
         var _context = scope.ServiceProvider
@@ -153,8 +155,6 @@ public class DoctorManagementService : IDoctorManagementService
 
         var _roleManager = scope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-
-        PhoneNumberValidator.Validate(dto.PhoneNumber);
 
         var roleExists = await _roleManager.RoleExistsAsync(UserRoles.Doctor);
 
@@ -214,6 +214,8 @@ public class DoctorManagementService : IDoctorManagementService
         UpdateDoctorDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var scope = _scopeFactory.CreateAsyncScope();
 
         var _context = scope.ServiceProvider
@@ -224,8 +226,6 @@ public class DoctorManagementService : IDoctorManagementService
 
         var _roleManager = scope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-
-        PhoneNumberValidator.Validate(dto.PhoneNumber);
 
         var doctor = await _context.Doctors
             .FirstOrDefaultAsync(

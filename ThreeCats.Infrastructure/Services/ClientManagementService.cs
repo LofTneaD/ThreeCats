@@ -141,6 +141,8 @@ public class ClientManagementService : IClientManagementService
         CreateClientDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var scope = _scopeFactory.CreateAsyncScope();
 
         var _context = scope.ServiceProvider
@@ -151,8 +153,6 @@ public class ClientManagementService : IClientManagementService
 
         var _roleManager = scope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-
-        PhoneNumberValidator.Validate(dto.PhoneNumber);
 
         var roleExists = await _roleManager.RoleExistsAsync(UserRoles.Client);
 
@@ -212,6 +212,8 @@ public class ClientManagementService : IClientManagementService
     UpdateClientDto dto,
     CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var scope = _scopeFactory.CreateAsyncScope();
 
         var _context = scope.ServiceProvider
@@ -222,8 +224,6 @@ public class ClientManagementService : IClientManagementService
 
         var _roleManager = scope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-
-        PhoneNumberValidator.Validate(dto.PhoneNumber);
 
         var client = await _context.Clients
             .FirstOrDefaultAsync(

@@ -88,7 +88,7 @@ namespace ThreeCats.Infrastructure.Services
             CreateServiceDto dto,
             CancellationToken cancellationToken = default)
         {
-            ServiceValidator.Validate(dto);
+            DataAnnotationsValidator.Validate(dto);
 
             await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
 
@@ -112,7 +112,7 @@ namespace ThreeCats.Infrastructure.Services
             UpdateServiceDto dto,
             CancellationToken cancellationToken = default)
         {
-            ServiceValidator.Validate(dto);
+            DataAnnotationsValidator.Validate(dto);
 
             await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
 

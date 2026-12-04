@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ThreeCats.Application.DTOs.Vaccinations;
 using ThreeCats.Application.Interfaces.Vaccinations;
 using ThreeCats.Application.Models.Pagination;
+using ThreeCats.Application.Validation;
 using ThreeCats.Domain.Entities;
 using ThreeCats.Infrastructure.Data;
 
@@ -72,7 +73,7 @@ public sealed class VaccinationManagementService(
         CreateVaccinationDto dto,
         CancellationToken cancellationToken = default)
     {
-        ValidateDates(dto.VaccinatedAt, dto.NextDueAt);
+        DataAnnotationsValidator.Validate(dto);
 
         await using var context =
             await contextFactory.CreateDbContextAsync(cancellationToken);
@@ -114,7 +115,7 @@ public sealed class VaccinationManagementService(
         UpdateVaccinationDto dto,
         CancellationToken cancellationToken = default)
     {
-        ValidateDates(dto.VaccinatedAt, dto.NextDueAt);
+        DataAnnotationsValidator.Validate(dto);
 
         await using var context =
             await contextFactory.CreateDbContextAsync(cancellationToken);
@@ -165,16 +166,6 @@ public sealed class VaccinationManagementService(
         return true;
     }
 
-    private static void ValidateDates(
-        DateOnly vaccinatedAt,
-        DateOnly? nextDueAt)
-    {
-        if (nextDueAt.HasValue && nextDueAt.Value < vaccinatedAt)
-        {
-            throw new ArgumentException(
-                "Дата следующей вакцинации не может быть раньше даты текущей.");
-        }
-    }
     private static async Task ValidateVisitBelongsToPetAsync(
     ApplicationDbContext context,
     Guid visitId,

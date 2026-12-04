@@ -4,6 +4,7 @@ using ThreeCats.Application.Interfaces.Visits;
 using ThreeCats.Domain.Entities;
 using ThreeCats.Infrastructure.Data;
 using ThreeCats.Application.Models.Pagination;
+using ThreeCats.Application.Validation;
 
 namespace ThreeCats.Infrastructure.Services;
 
@@ -103,6 +104,8 @@ public class VisitManagementService : IVisitManagementService
         CreateVisitDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
 
@@ -149,6 +152,8 @@ public class VisitManagementService : IVisitManagementService
         UpdateVisitDto dto,
         CancellationToken cancellationToken = default)
     {
+        DataAnnotationsValidator.Validate(dto);
+
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
 

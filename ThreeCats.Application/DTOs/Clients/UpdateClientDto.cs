@@ -1,13 +1,36 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ThreeCats.Application.DTOs.Clients;
 
 public sealed record UpdateClientDto(
     Guid Id,
+
+    [property: Required(ErrorMessage = "Введите фамилию.")]
+    [property: StringLength(100, ErrorMessage = "Фамилия не должна превышать 100 символов.")]
     string LastName,
+
+    [property: Required(ErrorMessage = "Введите имя.")]
+    [property: StringLength(100, ErrorMessage = "Имя не должно превышать 100 символов.")]
     string FirstName,
+
+    [property: StringLength(100, ErrorMessage = "Отчество не должно превышать 100 символов.")]
     string? MiddleName,
+
+    [property: Required(ErrorMessage = "Введите номер телефона.")]
+    [property: RegularExpression(
+        @"^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$",
+        ErrorMessage = "Введите полный номер телефона в формате +7 (999) 999-99-99.")]
     string PhoneNumber,
+
+    [property: EmailAddress(ErrorMessage = "Введите корректный адрес электронной почты.")]
+    [property: StringLength(255, ErrorMessage = "Адрес электронной почты не должен превышать 255 символов.")]
     string? Email,
+
+    [property: StringLength(500, ErrorMessage = "Адрес не должен превышать 500 символов.")]
     string Address,
+
+    [property: StringLength(2000, ErrorMessage = "Примечание не должно превышать 2000 символов.")]
     string Notes,
+
     bool IsActive
 );
